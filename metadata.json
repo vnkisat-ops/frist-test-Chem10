@@ -1,0 +1,6 @@
+{
+  "name": "Trắc nghiệm Hóa học 10",
+  "description": "Hệ thống kiểm tra kiến thức hóa học lớp 10 cơ bản về định luật bảo toàn khối lượng và tính số mol kèm theo đánh giá năng lực từ AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
