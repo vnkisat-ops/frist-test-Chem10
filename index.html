@@ -1,13 +1,1447 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hóa Học 10 Diagnostics - Đề kiểm tra trực quan</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Smooth slide up entry animation */
+    .fade-in {
+      animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    /* Circular custom rotation speed */
+    .animate-spin-slow {
+      animation: spin 15s linear infinite;
+    }
+    @keyframes spin {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Space Grotesk', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 font-sans flex flex-col antialiased">
 
+  <div id="root" class="flex flex-col min-h-screen">
+    <!-- Rendered dynamically by script -->
+  </div>
+
+  <script>
+    // --- 1. QUESTION BANK DATA INJECTION ---
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        text: "Cho 5,6 gam Sắt (Fe) tác dụng hoàn toàn với bột Lưu huỳnh (S) nóng thu được muối Sắt(II) sulfide (FeS). Sau phản ứng khối lượng muối thu được là 8,8 gam. Khối lượng bột Lưu huỳnh đã tham gia phản ứng là:",
+        chemicalEquation: "Fe + S —(t°)-> FeS",
+        options: ["2,4 gam", "3,2 gam", "4,4 gam", "14,4 gam"],
+        correctAnswerIndex: 1,
+        explanation: "Áp dụng định luật bảo toàn khối lượng: m_Fe + m_S = m_FeS => m_S = m_FeS - m_Fe = 8,8 - 5,6 = 3,2 gam.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "easy"
+      },
+      {
+        id: 2,
+        text: "Đốt cháy hoàn toàn 2,4 gam Magnesium (Mg) trong khí Oxygen (O₂), thu được 4,0 gam Magie oxide (MgO). Khối lượng khí Oxygen đã phản ứng là:",
+        chemicalEquation: "2Mg + O₂ —(t°)-> 2MgO",
+        options: ["1,6 gam", "6,4 gam", "2,0 gam", "1,2 gam"],
+        correctAnswerIndex: 0,
+        explanation: "Áp dụng định luật bảo toàn khối lượng: m_Mg + m_O₂ = m_MgO => m_O₂ = m_MgO - m_Mg = 4,0 - 2,4 = 1,6 gam.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "easy"
+      },
+      {
+        id: 3,
+        text: "Nung hoàn toàn m gam Calcium carbonate (CaCO₃) sinh ra 5,6 gam Calcium oxide (CaO) và 4,4 gam khí Carbon dioxide (CO₂). Giá trị của m là:",
+        chemicalEquation: "CaCO₃ —(t°)-> CaO + CO₂",
+        options: ["1,2 gam", "10,0 gam", "11,2 gam", "5,6 gam"],
+        correctAnswerIndex: 1,
+        explanation: "Theo định luật bảo toàn khối lượng: m_CaCO₃ = m_CaO + m_CO₂ = 5,6 + 4,4 = 10,0 gam.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "easy"
+      },
+      {
+        id: 4,
+        text: "Cho phản ứng tổng quát: A + B -> C + D. Biết khối lượng của chất A là 15g, chất B là 20g, sau phản ứng thu được 18g chất C. Khối lượng chất D tạo thành là:",
+        options: ["17 gam", "20 gam", "23 gam", "37 gam"],
+        correctAnswerIndex: 0,
+        explanation: "Định luật bảo toàn khối lượng: m_A + m_B = m_C + m_D => 15 + 20 = 18 + m_D => m_D = 35 - 18 = 17 gam.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "medium"
+      },
+      {
+        id: 5,
+        text: "Đốt cháy hoàn toàn một thanh củi khô trong không khí thu được phần tro có khối lượng nhỏ hơn thanh củi ban đầu. Giải thích nào sau đây về định luật bảo toàn khối lượng là đúng?",
+        options: [
+          "Trường hợp này vi phạm định luật bảo toàn khối lượng.",
+          "Tro có khối lượng nhỏ hơn vì một lượng lớn vật chất đã chuyển đổi hoàn toàn thành năng lượng ánh sáng.",
+          "Không vi phạm định luật, vì một phần khối lượng của củi đã chuyển hóa thành khí Carbon dioxide (CO₂) và hơi nước bay vào không khí.",
+          "Củi bị ngót đi do nhiệt độ nung cao."
+        ],
+        correctAnswerIndex: 2,
+        explanation: "Phản ứng đốt cháy tạo ra khí Carbon dioxide và hơi nước bay đi. Nếu cân cả khối lượng oxygen tham gia phản ứng và lượng khí sinh ra thì định luật bảo toàn khối lượng luôn luôn được nghiệm đúng.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "medium"
+      },
+      {
+        id: 6,
+        text: "Cho 6,5 gam kim loại Kẽm (Zn) tác dụng hoàn toàn với dung dịch hydrochloric acid (HCl) thu được muối Zinc chloride (ZnCl₂) và 0,2 gam khí hydrogen (H₂). Biết khối lượng acid HCl đã phản ứng là 7,3 gam. Khối lượng muối Zinc chloride thu được là:",
+        chemicalEquation: "Zn + 2HCl -> ZnCl₂ + H₂",
+        options: ["13,6 gam", "13,8 gam", "14,0 gam", "14,2 gam"],
+        correctAnswerIndex: 0,
+        explanation: "Bảo toàn khối lượng: m_Zn + m_HCl = m_ZnCl₂ + m_H₂ => 6,5 + 7,3 = m_ZnCl₂ + 0,2 => m_ZnCl₂ = 13,8 - 0,2 = 13,6 gam.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "medium"
+      },
+      {
+        id: 7,
+        text: "Đốt cháy hết m gam carbon (C) cần vừa đủ 4,8 gam khí oxygen (O₂) thu được 6,6 gam khí carbon dioxide (CO₂). Giá trị của m là:",
+        chemicalEquation: "C + O₂ —(t°)-> CO₂",
+        options: ["1,2 gam", "1,8 gam", "2,4 gam", "3,0 gam"],
+        correctAnswerIndex: 1,
+        explanation: "Bảo toàn khối lượng: m_C + m_O₂ = m_CO₂ => m_C = 6,6 - 4,8 = 1,8 gam.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "easy"
+      },
+      {
+        id: 8,
+        text: "Cho phản ứng hóa học: 2NaOH + H₂SO₄ -> Na₂SO₄ + 2H₂O. Biết khối lượng NaOH và H₂SO₄ phản ứng lần lượt là 8,0g và 9,8g; khối lượng muối Na₂SO₄ sinh ra là 14,2g. Khối lượng nước tạo thành là:",
+        options: ["1,8 gam", "2,7 gam", "3,6 gam", "5,4 gam"],
+        correctAnswerIndex: 2,
+        explanation: "Bảo toàn khối lượng: m_NaOH + m_H₂SO₄ = m_Na₂SO₄ + m_H₂O => 8,0 + 9,8 = 14,2 + m_H₂O => 17,8 = 14,2 + m_H₂O => m_H₂O = 3,6 gam.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "medium"
+      },
+      {
+        id: 9,
+        text: "Nung nóng m gam một thanh đồng (Copper - Cu) trong không khí thu được 10,0g Copper(II) oxide (CuO). Biết rằng khối lượng khí Oxygen đã tham gia phản ứng là 2,0g. Giá trị của m là:",
+        chemicalEquation: "2Cu + O₂ —(t°)-> 2CuO",
+        options: ["4,0 gam", "6,0 gam", "8,0 gam", "12,0 gam"],
+        correctAnswerIndex: 2,
+        explanation: "Định luật bảo toàn khối lượng: m_Cu + m_O₂ = m_CuO => m_Cu = m_CuO - m_O₂ = 10,0 - 2,0 = 8,0 gam.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "easy"
+      },
+      {
+        id: 10,
+        text: "Hòa tan hoàn toàn 5,4 gam Aluminium (Al) vào dung dịch sulfuric acid dư thu được dung dịch Aluminium sulfate và khí hydrogen. Biết khối lượng dung dịch sau phản ứng tăng 4,8 gam so với ban đầu. Hãy xác định khối lượng khí hydrogen thoát ra.",
+        options: ["0,3 gam", "0,6 gam", "0,9 gam", "1,2 gam"],
+        correctAnswerIndex: 1,
+        explanation: "Độ tăng khối lượng dung dịch = khối lượng kim loại thêm vào - khối lượng chất khí bay đi => Δm = m_Al - m_H₂ => 4,8 = 5,4 - m_H₂ => m_H₂ = 0,6 gam.",
+        category: "BAO_TOAN_KHOI_LUONG",
+        difficulty: "medium"
+      },
+      {
+        id: 11,
+        text: "Tính số mol của 5,6 gam kim loại Sắt (Fe). Biết nguyên tử khối của Fe là 56.",
+        options: ["0,1 mol", "0,2 mol", "0,5 mol", "1,0 mol"],
+        correctAnswerIndex: 0,
+        explanation: "Công thức tính số mol: n = m / M = 5,6 / 56 = 0,1 mol.",
+        category: "TINH_SO_MOL",
+        difficulty: "easy"
+      },
+      {
+        id: 12,
+        text: "Tính số mol của 4,4 gam khí Carbon dioxide (CO₂). Biết khối lượng mol của CO₂ là 44 g/mol (C = 12, O = 16).",
+        options: ["0,05 mol", "0,10 mol", "0,15 mol", "0,20 mol"],
+        correctAnswerIndex: 1,
+        explanation: "Số mol khí CO₂: n = m / M = 4,4 / 44 = 0,10 mol.",
+        category: "TINH_SO_MOL",
+        difficulty: "easy"
+      },
+      {
+        id: 13,
+        text: "Số mol tương ứng của 1,204 * 10²³ phân tử nước (H₂O) là bao nhiêu? Biết hằng số Avogadro (N_A) là 6,022 * 10²³ mol⁻¹.",
+        options: ["0,1 mol", "0,2 mol", "0,3 mol", "0,5 mol"],
+        correctAnswerIndex: 1,
+        explanation: "Số mol n = Số phân tử / N_A = (1,204 * 10²³) / (6,022 * 10²³) ≈ 0,2 mol.",
+        category: "TINH_SO_MOL",
+        difficulty: "medium"
+      },
+      {
+        id: 14,
+        text: "Theo chương trình giáo dục phổ thông Hóa học mới, ở điều kiện chuẩn (nhiệt độ 25 °C, áp suất 1 bar), thể tích của 1 mol chất khí bất kỳ bằng bao nhiêu lít?",
+        options: ["22,4 lít", "24,0 lít", "24,79 lít", "22,7 lít"],
+        correctAnswerIndex: 2,
+        explanation: "Theo chuẩn IUPAC mới áp dụng cho SGK lớp 10, ở điều kiện chuẩn (25°C, 1 bar), thể tích của V của 1 mol khí là 24,79 lít.",
+        category: "TINH_SO_MOL",
+        difficulty: "easy"
+      },
+      {
+        id: 15,
+        text: "Tính thể tích ở điều kiện chuẩn (25 °C, 1 bar) của 0,2 mol khí Hydrogen (H₂).",
+        options: ["4,48 lít", "4,958 lít", "5,60 lít", "3,718 lít"],
+        correctAnswerIndex: 1,
+        explanation: "Công thức tính thể tích khí ở đkc: V = n * 24,79 = 0,2 * 24,79 = 4,958 lít.",
+        category: "TINH_SO_MOL",
+        difficulty: "easy"
+      },
+      {
+        id: 16,
+        text: "Tính khối lượng của 0,5 mol phân tử khí Oxygen (O₂). Biết nguyên tử khối O = 16.",
+        options: ["8,0 gam", "16,0 gam", "32,0 gam", "4,0 gam"],
+        correctAnswerIndex: 1,
+        explanation: "Khối lượng mol phân tử O₂ là 16 * 2 = 32 g/mol. Khối lượng của 0,5 mol khí O₂ là: m = n * M = 0,5 * 32 = 16,0 gam.",
+        category: "TINH_SO_MOL",
+        difficulty: "easy"
+      },
+      {
+        id: 17,
+        text: "Khí Helium (He) siêu nhẹ thường được bơm vào bong bóng. Hãy tính số mol khí He có trong một bong bóng chứa thể tích là 12,395 lít ở điều kiện chuẩn (25 °C, 1 bar).",
+        options: ["0,25 mol", "0,50 mol", "0,75 mol", "1,00 mol"],
+        correctAnswerIndex: 1,
+        explanation: "Số mol khí He: n = V / 24,79 = 12,395 / 24,79 = 0,50 mol.",
+        category: "TINH_SO_MOL",
+        difficulty: "easy"
+      },
+      {
+        id: 18,
+        text: "Tính khối lượng của 0,2 mol hợp chất Sodium hydroxide (NaOH). Biết Na = 23, O = 16, H = 1.",
+        options: ["4,0 gam", "6,0 gam", "8,0 gam", "10,0 gam"],
+        correctAnswerIndex: 2,
+        explanation: "Khối lượng mol của NaOH là 23 + 16 + 1 = 40 g/mol. Khối lượng m = n * M = 0,2 * 40 = 8,0 gam.",
+        category: "TINH_SO_MOL",
+        difficulty: "easy"
+      },
+      {
+        id: 19,
+        text: "Một mẫu đá vôi chứa 0,25 mol chất Calcium carbonate (CaCO₃). Biết Ca = 40, C = 12, O = 16. Khối lượng của mẫu đá vôi sạch đó là:",
+        options: ["25,0 gam", "10,0 gam", "50,0 gam", "12,5 gam"],
+        correctAnswerIndex: 0,
+        explanation: "Khối lượng mol M_CaCO₃ = 40 + 12 + 16 * 3 = 100 g/mol. Khối lượng của m = n * M = 0,25 * 100 = 25,0 gam.",
+        category: "TINH_SO_MOL",
+        difficulty: "easy"
+      },
+      {
+        id: 20,
+        text: "Một bình kín chứa hỗn hợp khí gồm 0,1 mol khí CO₂ và 0,1 mol khí O₂. Tổng thể tích của hỗn hợp khí này ở điều kiện chuẩn (25 °C, 1 bar) là bao nhiêu?",
+        options: ["2,24 lít", "4,48 lít", "4,958 lít", "2,479 lít"],
+        correctAnswerIndex: 2,
+        explanation: "Tổng số mol khí trong bình là: n_hợp_chất = 0,1 + 0,1 = 0,2 mol. Thể tích hỗn hợp khí ở đkc là: V = n * 24,79 = 0,2 * 24,79 = 4,958 lít.",
+        category: "TINH_SO_MOL",
+        difficulty: "medium"
+      },
+      {
+        id: 21,
+        text: "Khối lượng của 1,5 mol khí Nitrogen (N₂) là bao nhiêu? Biết nguyên tử khối N = 14.",
+        options: ["21,0 gam", "42,0 gam", "28,0 gam", "14,0 gam"],
+        correctAnswerIndex: 1,
+        explanation: "Khối lượng mol phân tử khí Nitrogen (N₂) là 14 * 2 = 28 g/mol. Khối lượng m = n * M = 1,5 * 28 = 42,0 gam.",
+        category: "TINH_SO_MOL",
+        difficulty: "medium"
+      },
+      {
+        id: 22,
+        text: "Có bao nhiêu mol phân tử khí Chlorine (Cl₂) trong một bình xịt dung dịch diệt khuẩn chứa 7,437 lít khí Chlorine ở điều kiện chuẩn (25 °C, 1 bar)?",
+        options: ["0,2 mol", "0,3 mol", "0,4 mol", "0,5 mol"],
+        correctAnswerIndex: 1,
+        explanation: "Số mol khí: n = V / 24,79 = 7,437 / 24,79 = 0,3 mol.",
+        category: "TINH_SO_MOL",
+        difficulty: "medium"
+      },
+      {
+        id: 23,
+        text: "Hiện tượng gỉ sét của đinh sắt ngoài không khí ẩm là ví dụ thực tế của loại phản ứng nào sau đây?",
+        options: ["Phản ứng phân hủy", "Phản ứng thế", "Phản ứng trùng hợp", "Phản ứng oxi hóa - khử"],
+        correctAnswerIndex: 3,
+        explanation: "Sắt phản ứng với oxygen và hơi nước ngoài không khí tạo rỉ sắt. Đây là phản ứng oxi hóa - khử, một kiến thức lý thuyết cơ bản lớp 10.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 24,
+        text: "Chất khí nào sau đây thường được nạp vào vỏ gói bim bim (khoai tây chiên) để làm phồng bảo quản, giữ độ giòn và tránh hư hỏng?",
+        options: ["Khí Oxygen", "Khí Nitrogen", "Khí Chlorine", "Hơi nước"],
+        correctAnswerIndex: 1,
+        explanation: "Khí nitrogen (N₂) rất trơ ở nhiệt độ thường, được bơm vào gói bim bim để ngăn chặn sự oxi hóa chất béo bởi oxygen bên ngoài.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 25,
+        text: "Nước đá khô thường được sử dụng để làm lạnh nhanh hoặc tạo khói trắng trên sân khấu. Bản chất hóa học của nước đá khô là:",
+        options: ["Nước đóng băng ở -100 °C", "Methane hóa lỏng", "Khí Sulfur dioxide dạng rắn", "Khí Carbon dioxide dạng rắn"],
+        correctAnswerIndex: 3,
+        explanation: "Nước đá khô là Carbon dioxide (CO₂) thể rắn, thăng hoa trực tiếp thành dạng khí tạo ra màn khói trắng đẹp mắt.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 26,
+        text: "Để giữ thực phẩm tươi sống lâu hỏng hơn, chúng ta thường cất giữ chúng vào trong tủ lạnh. Yếu tố ảnh hưởng chủ yếu đến tốc độ phân hủy thực phẩm ở đây là gì?",
+        options: ["Nồng độ chất bảo quản", "Nhiệt độ", "Chất xúc tác", "Diện tích tiếp xúc"],
+        correctAnswerIndex: 1,
+        explanation: "Khi giảm nhiệt độ, tốc độ sinh trưởng của vi khuẩn và tốc độ các phản ứng phân hủy thực phẩm đều giảm đáng kể.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 27,
+        text: "Khi nhóm bếp lò, hành động chẻ nhỏ các khúc củi to ra giúp củi bắt lửa nhanh và cháy mạnh hơn. Yếu tố ảnh hưởng đến tốc độ phản ứng ở đây là gì?",
+        options: ["Nhiệt độ chất đốt", "Áp suất không khí", "Diện tích bề mặt tiếp xúc", "Sử dụng chất xúc tác sinh học"],
+        correctAnswerIndex: 2,
+        explanation: "Chẻ củi nhỏ làm tăng tổng diện tích bề mặt tiếp xúc của gỗ với Oxygen trong không khí, giúp phản ứng cháy xảy ra nhanh và mạnh hơn.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 28,
+        text: "Khi làm sữa chua, bánh mì hoặc lên men rượu, người ta thường cho thêm các loại men phù hợp. Các loại men này đóng vai trò gì trong phản ứng?",
+        options: ["Chất phản ứng chính", "Sản phẩm của phản ứng", "Chất xúc tác sinh học (Enzyme)", "Chất ức chế tốc độ phản ứng"],
+        correctAnswerIndex: 2,
+        explanation: "Men chứa các enzyme đóng vai trò là chất xúc tác sinh học giúp đẩy nhanh tốc độ chuyển hóa đường thành acid lactic hoặc ethanol.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 29,
+        text: "Phản ứng tỏa nhiệt là phản ứng có đặc điểm đặc trưng nào sau đây?",
+        options: ["Giải phóng năng lượng dưới dạng nhiệt ra môi trường xung quanh", "Hấp thu liên tục năng lượng từ môi trường bên ngoài", "Không làm thay đổi nhiệt độ môi trường xung quanh phản ứng", "Chỉ xảy ra khi liên tục cung cấp nhiệt độ rất cao"],
+        correctAnswerIndex: 0,
+        explanation: "Phản ứng tỏa nhiệt là phản ứng giải phóng năng lượng dưới dạng nhiệt ra môi trường xung quanh (Enthalpy tạo thành âm).",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 30,
+        text: "Phản ứng thu nhiệt là phản ứng hóa học có đặc điểm đặc trưng nào sau đây?",
+        options: ["Tự giải phóng nhiệt rất lớn khi bắt đầu phản ứng", "Hấp thu năng lượng dưới dạng nhiệt từ môi trường xung quanh", "Làm cho nhiệt độ của hỗn hợp môi trường xung quanh tăng lên", "Không cần năng lượng để khơi mào hiệu ứng"],
+        correctAnswerIndex: 1,
+        explanation: "Phản ứng thu nhiệt hấp thu nhiệt lượng từ môi trường bên ngoài, thường làm cho môi trường xung quanh bị lạnh đi.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 31,
+        text: "Trong sản xuất công nghiệp, việc dùng quạt gió thổi liên tục không khí vào lò nung đá vôi giúp lò cháy mạnh hơn nhờ tăng yếu tố nào?",
+        options: ["Diện tích tiếp xúc của than", "Chất xúc tác của phản ứng", "Nhiệt độ lò nung đá vôi", "Nồng độ khí Oxygen"],
+        correctAnswerIndex: 3,
+        explanation: "Thổi không khí cung cấp liên tục khí Oxygen (tăng nồng độ chất phản ứng), giúp than cháy nhanh và tỏa lượng nhiệt lớn để phân hủy đá vôi.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 32,
+        text: "Quá trình quang hợp của cây xanh hấp thụ ánh sáng mặt trời để chuyển đổi CO₂ và nước thành glucose là một ví dụ của loại phản ứng nào sau đây?",
+        options: ["Phản ứng thu nhiệt", "Phản ứng tỏa nhiệt lớn", "Phản ứng phân hủy không nhiệt", "Phản ứng nổ mạnh"],
+        correctAnswerIndex: 0,
+        explanation: "Quang hợp hấp thụ năng lượng ánh sáng liên tục từ mặt trời để tổng hợp chất hữu cơ, do đó được xếp vào nhóm phản ứng thu nhiệt.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 33,
+        text: "Quá trình đốt cháy bếp gas (với thành phần chính là khí hóa lỏng LPG) để nấu chín thức ăn hằng ngày là ví dụ của loại phản ứng nào?",
+        options: ["Phản ứng thế không nhiệt", "Phản ứng tỏa nhiệt", "Phản ứng thu nhiệt", "Phản ứng trung hòa lạnh"],
+        correctAnswerIndex: 1,
+        explanation: "Phản ứng đốt cháy hydrocarbon trong gas giải phóng lượng nhiệt và ánh sáng rất lớn để phục vụ đun nấu, nên là phản ứng tỏa nhiệt.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 34,
+        text: "Khí Carbon monoxide (CO) cực kỳ độc hại, sinh ra khi đốt than củi, than tổ ong trong phòng kín. Khí CO gây ngạt thở chủ yếu vì nguyên nhân lý thuyết nào?",
+        options: [
+          "Khí CO ăn mòn trực tiếp niêm mạc phổi",
+          "Khí CO kết hợp rất chặt với hemoglobin trong máu làm mất chức năng vận chuyển oxygen",
+          "Khí CO phản ứng mãnh liệt với nước tạo acid mạnh",
+          "Khí CO ngăn cản phản ứng tiêu hóa của dạ dày"
+        ],
+        correctAnswerIndex: 1,
+        explanation: "Khí CO liên kết với hemoglobin trong tế bào hồng cầu mạnh hơn Oxygen gấp hàng trăm lần, khiến tế bào cơ thể không nhận được Oxygen và gây tử vong nhanh chóng.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 35,
+        text: "Khi bị ong hoặc kiến đốt, nọc độc chứa acid formic gây sưng tấy đau rát. Theo kinh nghiệm dân gian, người ta thường bôi chất nào nhẹ sau đây chứa base để trung hòa bớt acid?",
+        options: ["Giấm ăn chanh chua", "Dung dịch muối ăn", "Nước vôi trong hoặc kem đánh răng", "Dung dịch cồn sát trùng"],
+        correctAnswerIndex: 2,
+        explanation: "Nước vôi trong và kem đánh răng có tính base nhẹ, sẽ trung hòa lượng acid formic có trong nọc ong/kiến, làm giảm nhanh sưng tấy và đau rát.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 36,
+        text: "Liên kết hóa học giữa hai nguyên tử Hydrogen (H) và nguyên tử Oxygen (O) trong một phân tử chất nước (H₂O) thuộc loại liên kết nào?",
+        options: ["Liên kết ion", "Liên kết cộng hóa trị không cực", "Liên kết kim loại", "Liên kết cộng hóa trị phân cực"],
+        correctAnswerIndex: 3,
+        explanation: "Vì Oxygen có độ âm điện lớn hơn nhiều so với Hydrogen, cặp electron dùng chung bị lệch hẳn về phía nguyên tử Oxygen, tạo thành liên kết cộng hóa trị phân cực.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 37,
+        text: "Sự xuất hiện liên kết yếu đặc trưng nào giữa các phân tử nước giải thích vì sao nước có nhiệt độ sôi cao bất thường so với các hợp chất tương tự?",
+        options: ["Liên kết hydrogen", "Liên kết van der Waals", "Liên kết ion mạnh", "Liên kết kim loại thể lỏng"],
+        correctAnswerIndex: 0,
+        explanation: "Liên kết hydrogen giữa các phân tử nước giữ chúng liên kết chặt chẽ với nhau, yêu cầu phải cung cấp nhiều năng lượng hơn (nhiệt độ cao hơn) để hóa hơi.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 38,
+        text: "Chất khí nào sau đây chiếm tỉ lệ thể tích lớn nhất (khoảng 78%) trong thành phần khí quyển bao quanh Trái Đất của chúng ta?",
+        options: ["Khí Oxygen (O₂)", "Khí Carbon dioxide (CO₂)", "Khí Nitrogen (N₂)", "Khí Argon (Ar)"],
+        correctAnswerIndex: 2,
+        explanation: "Thành phần thể tích không khí khô gồm khoảng 78% khí Nitrogen, 21% khí Oxygen, phần còn lại là khí hiếm, carbon dioxide và các khí khác.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 39,
+        text: "Kim loại nào sau đây duy nhất ở trạng thái lỏng ở điều kiện nhiệt độ thường, được dùng trong các nhiệt kế truyền thống nhưng cực kỳ độc hại nếu phát tán tự do?",
+        options: ["Chì (Pb)", "Sắt (Fe)", "Thủy ngân (Hg)", "Bạc (Ag)"],
+        correctAnswerIndex: 2,
+        explanation: "Thủy ngân (Mercury - Hg) là kim loại duy nhất ở thể lỏng ở nhiệt độ thường, có tính độc cao, dễ bay hơi và gây hại nặng nề cho hệ thần kinh nếu hít phải.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 40,
+        text: "Để dập tắt một đám cháy thông thường bằng giấy, củi khô hoặc cỏ khô, việc phun nước trực tiếp vào đám cháy chủ yếu là để tác động vào mục đích nào?",
+        options: ["Hạ nhiệt độ của chất cháy xuống dưới nhiệt độ tự cháy", "Ngăn cản hoàn toàn khí CO₂ tiếp xúc", "Tăng nồng độ chất phản ứng trong lửa", "Chuyển hóa chất cháy thành kim loại nặng"],
+        correctAnswerIndex: 0,
+        explanation: "Nước bay hơi hấp thụ lượng nhiệt lớn, làm hạ nhanh nhiệt độ của chất cháy xuống dưới nhiệt độ cháy, đồng thời hơi nước bao bọc ngăn bớt khí Oxygen tiếp xúc.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 41,
+        text: "Công thức hóa học của muối ăn dùng hàng ngày để nêm nếm gia vị và bảo quản thức ăn trong mọi gia đình là gì?",
+        options: ["NaCl", "KCl", "NaHCO₃", "CaSO₄"],
+        correctAnswerIndex: 0,
+        explanation: "Muối ăn có thành phần hóa học chính là Sodium chloride (NaCl), cấu trúc dạng mạng tinh thể ion rất bền.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      },
+      {
+        id: 42,
+        text: "Hiện tượng nào sau đây là minh chứng thực tế của phản ứng thu nhiệt?",
+        options: [
+          "Que diêm bùng cháy khi quẹt vào vỏ bao diêm",
+          "Hòa tan phân urê vào nước làm nước lạnh buốt đi rõ rệt",
+          "Đốt cồn lỏng để nướng mực khô trên đĩa sứ",
+          "Sắt nóng đỏ cháy sáng khi đưa vào bình chứa khí chlorine"
+        ],
+        correctAnswerIndex: 1,
+        explanation: "Hòa tan phân urê vào nước hấp thụ nhiệt lượng từ môi trường rất mạnh, khiến nhiệt độ của cốc nước hạ xuống đáng kể gây buốt lạnh tay.",
+        category: "LY_THUYET_THUCTE",
+        difficulty: "easy"
+      }
+    ];
+
+    // --- 2. GLOBAL STATE ---
+    const state = {
+      appState: 'setup', // 'setup', 'quiz', 'result'
+      totalQuestionsCount: 10,
+      quizMode: 'LY_THUYET', // 'TINH_TOAN', 'LY_THUYET', 'HON_HOP'
+      currentQuestionsList: [],
+      currentQuestionIndex: 0,
+      selectedOption: null,
+      answersList: [], // { question, selectedOptionIndex, isCorrect, timeSpent }
+      timerSeconds: 0,
+      loadingAnalysis: false,
+      analysisResult: null,
+      openedReviewId: null,
+      timerInterval: null,
+      quizStartTime: 0,
+      questionStartTime: 0
+    };
+
+    // --- 3. DYNAMIC ACTIONS & CONTROLLER BUSINESS LOGIC ---
+
+    function startTimer() {
+      state.timerSeconds = 0;
+      state.quizStartTime = Date.now();
+      state.questionStartTime = Date.now();
+      
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.timerSeconds++;
+        updateHeaderTimer();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function setQuizMode(mode) {
+      state.quizMode = mode;
+      if (mode === 'LY_THUYET' && state.totalQuestionsCount > 20) {
+        state.totalQuestionsCount = 20;
+      }
+      render();
+    }
+
+    function setTotalQuestionsCount(count) {
+      state.totalQuestionsCount = parseInt(count);
+      render();
+    }
+
+    function startQuiz() {
+      let filtered = [...QUESTION_BANK];
+      if (state.quizMode === "TINH_TOAN") {
+        filtered = filtered.filter(q => q.category === "BAO_TOAN_KHOI_LUONG" || q.category === "TINH_SO_MOL");
+      } else if (state.quizMode === "LY_THUYET") {
+        filtered = filtered.filter(q => q.category === "LY_THUYET_THUCTE");
+      }
+
+      // Shuffle logic
+      const shuffled = [...filtered].sort(() => 0.5 - Math.random());
+      const finalCount = Math.min(state.totalQuestionsCount, shuffled.length);
+      state.currentQuestionsList = shuffled.slice(0, finalCount);
+      
+      state.currentQuestionIndex = 0;
+      state.selectedOption = null;
+      state.answersList = [];
+      state.analysisResult = null;
+      state.openedReviewId = null;
+      state.appState = 'quiz';
+      
+      startTimer();
+      render();
+    }
+
+    function selectOption(idx) {
+      state.selectedOption = idx;
+      render();
+    }
+
+    function handleNextQuestion() {
+      if (state.selectedOption === null) return;
+
+      const timeSpent = Math.max(1, Math.round((Date.now() - state.questionStartTime) / 1000));
+      const currentQuestion = state.currentQuestionsList[state.currentQuestionIndex];
+      const isCorrect = state.selectedOption === currentQuestion.correctAnswerIndex;
+
+      state.answersList.push({
+        question: currentQuestion,
+        selectedOptionIndex: state.selectedOption,
+        isCorrect,
+        timeSpent
+      });
+
+      if (state.currentQuestionIndex + 1 < state.currentQuestionsList.length) {
+        state.currentQuestionIndex++;
+        state.selectedOption = null;
+        state.questionStartTime = Date.now();
+        render();
+      } else {
+        stopTimer();
+        state.appState = 'result';
+        render();
+        fetchAIDiagnostics(state.answersList, state.timerSeconds);
+      }
+    }
+
+    function toggleAccordion(index) {
+      if (state.openedReviewId === index) {
+        state.openedReviewId = null;
+      } else {
+        state.openedReviewId = index;
+      }
+      render();
+    }
+
+    // --- 4. OFFLINE/ONLINE DIAGNOSTICS & TELEMETRY ---
+
+    async function fetchAIDiagnostics(answers, durationInSeconds) {
+      state.loadingAnalysis = true;
+      render();
+
+      const payload = {
+        totalQuestions: answers.length,
+        score: answers.filter(a => a.isCorrect).length,
+        timeInSeconds: durationInSeconds,
+        results: answers.map(a => ({
+          id: a.question.id,
+          category: a.question.category,
+          correctAnswerIndex: a.question.correctAnswerIndex,
+          selectedOptionIndex: a.selectedOptionIndex
+        }))
+      };
+
+      // Set a small micro-loader for beautiful UI responsiveness
+      setTimeout(async () => {
+        try {
+          const response = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) throw new Error("API Offline");
+          const data = await response.json();
+          state.analysisResult = data;
+        } catch (err) {
+          console.warn("Using high-performance local fallback diagnostician...", err);
+          state.analysisResult = runOfflineDiagnostics(answers, durationInSeconds);
+        } finally {
+          state.loadingAnalysis = false;
+          render();
+        }
+      }, 1200); // Gives a nice, realistic feeling AI processing stage
+    }
+
+    function runOfflineDiagnostics(answers, seconds) {
+      const massQ = answers.filter(q => q.question.category === "BAO_TOAN_KHOI_LUONG");
+      const moleQ = answers.filter(q => q.question.category === "TINH_SO_MOL");
+      const theoryQ = answers.filter(q => q.question.category === "LY_THUYET_THUCTE");
+
+      const massStats = { total: massQ.length, correct: massQ.filter(q => q.isCorrect).length };
+      const moleStats = { total: moleQ.length, correct: moleQ.filter(q => q.isCorrect).length };
+      const theoryStats = { total: theoryQ.length, correct: theoryQ.filter(q => q.isCorrect).length };
+
+      const totalQuestions = answers.length;
+      const score = answers.filter(a => a.isCorrect).length;
+
+      let fallbackSteps = [];
+      let fallbackStrength = "";
+      let fallbackWeakness = "";
+      let fallbackEvaluation = "";
+      let fallbackTip = "";
+
+      if (score === totalQuestions) {
+        fallbackEvaluation = "Xuất sắc! Em đã hoàn thành bài kiểm tra với điểm số tuyệt đối. Khả năng tư duy và hệ thống lý thuyết thực tế lớp 10 của em rất vững vàng!";
+        fallbackStrength = "Em nắm rất chắc cả chuyên đề tính toán khối lượng, tính số mol và cả các câu hỏi lý thuyết thực tế đời sống.";
+        fallbackWeakness = "Hầu như không có điểm yếu nào trong phạm vi bài kiểm tra này. Em hãy tiếp tục giữ vững phong độ phát huy tốt nhé.";
+        fallbackSteps = [
+          "Tiếp tục thói quen tìm hiểu lý thuyết hóa thông qua các hiện tượng xảy ra ngoài thực tế hàng ngày.",
+          "Rèn luyện thử thách thêm nhiều bài tập tính toán định lượng sâu sắc hơn nữa để gia tăng tư duy phân tích."
+        ];
+        fallbackTip = "Mẹo: Đối với các câu hỏi lý thuyết thực tế, hãy liên hệ trực tiếp tới trải nghiệm thực tế đời thường (đóng gỉ sét đinh sắt, tạo khói CO₂ rắn thăng hoa)!";
+      } else {
+        const activeTopics = [];
+        if (massStats.total > 0) activeTopics.push({ name: "Định luật bảo toàn khối lượng", stats: massStats, desc: "biết cách áp dụng ĐL bảo toàn khối lượng m_đầu = m_sau" });
+        if (moleStats.total > 0) activeTopics.push({ name: "Tính số mol cơ bản", stats: moleStats, desc: "nhớ tốt công thức tính số mol m/M và đổi thể tích khí đkc tiêu chuẩn (V / 24,79)" });
+        if (theoryStats.total > 0) activeTopics.push({ name: "Lý thuyết nhận biết thực tế", stats: theoryStats, desc: "liên hệ cuộc sống rất nhạy (bim bim, tủ lạnh, nhóm lò...)" });
+
+        if (activeTopics.length > 0) {
+          const sorted = [...activeTopics].sort((a, b) => (b.stats.correct/b.stats.total || 0) - (a.stats.correct/a.stats.total || 0));
+          const best = sorted[0];
+          const worst = sorted[sorted.length - 1];
+
+          fallbackStrength = `Em có điểm mạnh nổi bật ở mảng "${best.name}" khi đã ${best.desc}.`;
+
+          if (best.name === worst.name) {
+            fallbackWeakness = "Khả năng tư duy phân chia đều, tuy nhiên cần đọc đề kĩ để tránh các phương án nhiễu lý thuyết đời sống.";
+            fallbackSteps = [
+              "Hệ thống hóa lại các từ khóa lý thuyết hóa cơ bản.",
+              "Đọc kỹ xem đề bài đang muốn hỏi về hiện tượng thực tiễn nào để loại trừ đáp án chính xác.",
+              "Luyện nhẩm nhanh m_trước_phản_ứng = m_sản_phẩm_sau_phản_ứng."
+            ];
+            fallbackTip = "Mẹo: Sodium chloride (NaCl) là muối ăn, rỉ sắt là phản ứng oxi hóa - khử ngoài không khí ẩm rất quen thuộc tàn nhẫn!";
+          } else {
+            fallbackWeakness = `Mảng "${worst.name}" là phần em cần dành thời gian ôn rèn lại một chút để kiến thức toàn diện hơn.`;
+
+            if (worst.name.includes("Lý thuyết")) {
+              fallbackSteps = [
+                "Học thuộc ý nghĩa thực tiễn: khí nitrogen (N₂) trơ bảo quản khoai tây giòn, đá khô CO₂ rắn thăng hoa tạo màn sương sân khấu, dập lửa bằng nước chủ yếu hạ nhiệt độ chất cháy.",
+                "Đọc kỹ bài học lý thuyết liên hệ đời sống trong sách hóa 10 mới.",
+                "Ghi chép nhanh các mẹo mẹo dân gian (ví dụ xoa vôi tôi base trung hòa acid nọc kiến formic)."
+              ];
+              fallbackTip = "Mẹo: Nhiệt độ thấp của tủ lạnh làm chậm tốc độ của tất cả các phản ứng hóa sinh phân hủy thức ăn từ vi sinh vật!";
+            } else if (worst.name.includes("Số mol")) {
+              fallbackSteps = [
+                "Ghi nhớ hằng số quy đổi thể tích khí ở điều kiện chuẩn mới theo SGK 10 là mốc 24,79 n = V/24,79 chứ không dùng 22,4.",
+                "Nhớ thuộc lòng bảng nguyên tử khối cơ bản của Cu(64), Fe(56), S(32), Ca(40), Cl(35.5) để quy đổi m/M."
+              ];
+              fallbackTip = "Mẹo: Đối với khí ở đkc mới (25°C, 1 bar), công thức bất biến là nhân cho 24,79 nhé!";
+            } else {
+              fallbackSteps = [
+                "Viết sơ đồ phản ứng trước khi cộng khối lượng: tổng khối lượng các chất ban đầu = tổng khối lượng các chất tạo thành.",
+                "Giải quyết câu toán bảo toàn có khí bay bằng cách quy về m_sau = m_trước + m_kimloại_thêm - m_khí_bay."
+              ];
+              fallbackTip = "Mẹo: Với định luật bảo toàn khối lượng, hãy lập phương trình đại số chứa m để biến đổi toán học đơn giản.";
+            }
+          }
+        }
+
+        const accuracy = score / totalQuestions;
+        if (accuracy >= 0.8) {
+          fallbackEvaluation = "Khá tốt! Điểm số của em rất khả quan và đáng tự hào. Chỉ cần rèn luyện thêm chút tiểu tiết là đạt mức hoàn hảo!";
+        } else if (accuracy >= 0.5) {
+          fallbackEvaluation = "Tốt! Em đã đạt mức cơ bản vững vàng. Hãy chịu khó rèn luyện thêm bài tập tổng hợp để tự tin vượt mốc điểm chín mười nhé.";
+        } else {
+          fallbackEvaluation = "Cố gắng lên nào em! Hóa học THPT sẽ rất mượt mà và trực quan nếu em chăm chỉ kết hợp bài học trên lớp với các hiện tượng đời thường.";
+        }
+      }
+
+      return {
+        aiPowered: false,
+        massConservationStats: massStats,
+        moleCalculationStats: moleStats,
+        theoryStats,
+        analysis: {
+          overallEvaluation: fallbackEvaluation,
+          strength: fallbackStrength,
+          weakness: fallbackWeakness,
+          actionableSteps: fallbackSteps,
+          studyTip: fallbackTip
+        }
+      };
+    }
+
+    // --- 5. FORMATTERS ---
+    function formatTime(totalSecs) {
+      const mins = Math.floor(totalSecs / 60);
+      const secs = totalSecs % 60;
+      return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+    }
+
+    function getAccuracyRate() {
+      if (state.answersList.length === 0) return 0;
+      const correct = state.answersList.filter(a => a.isCorrect).length;
+      return Math.round((correct / state.answersList.length) * 100);
+    }
+
+    // --- 6. RENDER ENGINE ---
+
+    function updateHeaderTimer() {
+      const timerEl = document.getElementById('hud-timer');
+      if (timerEl) {
+        timerEl.innerText = formatTime(state.timerSeconds);
+      }
+    }
+
+    function render() {
+      const root = document.getElementById('root');
+      let html = '';
+
+      // --- HEADER SECTION ---
+      html += `
+        <header class="bg-white border-b border-slate-200 py-4 px-6 sticky top-0 z-10 shadow-xs">
+          <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-md shadow-indigo-100 flex items-center justify-center">
+                <i data-lucide="beaker" class="h-6 w-6"></i>
+              </div>
+              <div>
+                <h1 class="text-xl font-bold tracking-tight text-slate-900 font-display">
+                  Hóa Học 10 <span class="text-indigo-600 font-semibold text-lg">Diagnostics</span>
+                </h1>
+                <p class="text-xs text-slate-500 font-medium">Bảo toàn khối lượng, Số mol &amp; Lý thuyết thực tế</p>
+              </div>
+            </div>
+            
+            ${state.appState === 'quiz' ? `
+              <div class="flex items-center gap-2 bg-slate-100 py-1.5 px-3.5 rounded-full text-slate-600 font-semibold text-sm">
+                <i data-lucide="clock" class="w-4 h-4 text-indigo-505 animate-pulse"></i>
+                <span id="hud-timer">${formatTime(state.timerSeconds)}</span>
+              </div>
+            ` : ''}
+          </div>
+        </header>
+        
+        <main class="flex-1 max-w-4xl w-full mx-auto p-4 md:p-6 flex flex-col justify-center">
+      `;
+
+      // --- SETUP VIEW ---
+      if (state.appState === 'setup') {
+        html += `
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-100 overflow-hidden fade-in" id="setup-card">
+            <div class="bg-gradient-to-r from-indigo-600 to-indigo-800 text-white p-8 text-center relative overflow-hidden">
+              <div class="absolute right-0 top-0 opacity-10 translate-x-12 -translate-y-12">
+                <i data-lucide="atom" class="w-64 h-64 animate-spin-slow"></i>
+              </div>
+              <h2 class="text-2xl md:text-3xl font-extrabold font-display">
+                Chào mừng em đến với Trắc nghiệm Hóa 10!
+              </h2>
+              <p class="mt-2 text-indigo-100 text-sm md:text-base max-w-xl mx-auto font-medium">
+                Hệ thống đánh giá năng lực lý thuyết nhận biết thực tế, bảo toàn khối lượng và tính số mol lớp 10 theo chương trình giáo dục mới.
+              </p>
+            </div>
+
+            <div class="p-6 md:p-8 space-y-8">
+              <!-- Modes Selection -->
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 font-display">Các chế độ rèn luyện</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  
+                  <!-- LY_THUYET tab -->
+                  <button
+                    type="button"
+                    onclick="setQuizMode('LY_THUYET')"
+                    class="text-left p-5 rounded-2xl border-2 transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between h-full ${
+                      state.quizMode === 'LY_THUYET'
+                        ? 'bg-emerald-50/70 border-emerald-500 text-emerald-950 shadow-md shadow-emerald-50'
+                        : 'bg-white border-slate-200 hover:border-slate-350 hover:bg-slate-50/60 text-slate-700'
+                    }"
+                  >
+                    <div class="space-y-2">
+                      <span class="inline-flex items-center text-[9px] uppercase font-black tracking-wider bg-emerald-600 text-white px-2 py-0.5 rounded-md shadow-xs">
+                        Mới &amp; Đề xuất
+                      </span>
+                      <div class="p-2.5 rounded-xl w-10 h-10 flex items-center justify-center ${
+                        state.quizMode === 'LY_THUYET' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-600'
+                      }">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                      </div>
+                      <h4 class="font-extrabold text-sm md:text-base text-slate-900 font-display">Lý thuyết thực tế</h4>
+                      <p class="text-xs text-slate-500 leading-relaxed mt-1">
+                        Đề 5 - 20 câu trắc nghiệm thuần ký thức nhận biết lý thuyết (không gỉ sắt, đá khô, bim bim...). Dễ chịu, thực tiễn nhất!
+                      </p>
+                    </div>
+                  </button>
+
+                  <!-- TINH_TOAN tab -->
+                  <button
+                    type="button"
+                    onclick="setQuizMode('TINH_TOAN')"
+                    class="text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between h-full ${
+                      state.quizMode === 'TINH_TOAN'
+                        ? 'bg-indigo-50 border-indigo-600 text-indigo-950 shadow-md shadow-indigo-50'
+                        : 'bg-white border-slate-200 hover:border-slate-350 hover:bg-slate-50/60 text-slate-700'
+                    }"
+                  >
+                    <div class="space-y-2">
+                      <span class="inline-flex items-center text-[9px] uppercase font-black tracking-wider bg-slate-200 text-slate-700 px-2 py-0.5 rounded-md">
+                        Bài tập tính
+                      </span>
+                      <div class="p-2.5 rounded-xl w-10 h-10 flex items-center justify-center ${
+                        state.quizMode === 'TINH_TOAN' ? 'bg-indigo-600 text-white' : 'bg-indigo-50 text-indigo-600'
+                      }">
+                        <i data-lucide="beaker" class="w-5 h-5"></i>
+                      </div>
+                      <h4 class="font-extrabold text-sm md:text-base text-slate-900 font-display">Tính toán cơ bản</h4>
+                      <p class="text-xs text-slate-500 leading-relaxed mt-1">
+                        Bài tập khối lượng, bảo toàn khối lượng và quy đổi số mol sử dụng thể tích khí chuẩn mới IUPAC (V = n * 24,79L).
+                      </p>
+                    </div>
+                  </button>
+
+                  <!-- HON_HOP tab -->
+                  <button
+                    type="button"
+                    onclick="setQuizMode('HON_HOP')"
+                    class="text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between h-full ${
+                      state.quizMode === 'HON_HOP'
+                        ? 'bg-indigo-950 border-indigo-950 text-white shadow-lg shadow-indigo-200'
+                        : 'bg-white border-slate-200 hover:border-slate-350 hover:bg-slate-50/60 text-slate-700'
+                    }"
+                  >
+                    <div class="space-y-2">
+                      <span class="inline-flex items-center text-[9px] uppercase font-black tracking-wider ${
+                        state.quizMode === 'HON_HOP' ? 'bg-indigo-800 text-indigo-100' : 'bg-slate-100 text-slate-600'
+                      } px-2 py-0.5 rounded-md">
+                        Đầy đủ nhất
+                      </span>
+                      <div class="p-2.5 rounded-xl w-10 h-10 flex items-center justify-center ${
+                        state.quizMode === 'HON_HOP' ? 'bg-white text-indigo-950' : 'bg-slate-100 text-slate-700'
+                      }">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                      </div>
+                      <h4 class="font-extrabold text-sm md:text-base ${state.quizMode === 'HON_HOP' ? 'text-white' : 'text-slate-900'} font-display">Đề kiểm tra Tổng hợp</h4>
+                      <p class="text-xs leading-relaxed mt-1 ${state.quizMode === 'HON_HOP' ? 'text-indigo-200' : 'text-slate-500'}">
+                        Tổng hợp toàn diện: ôn luyện xen kẽ cả lý thuyết đời sống, bảo toàn khối lượng và các phép tính số mol lý thú.
+                      </p>
+                    </div>
+                  </button>
+
+                </div>
+              </div>
+
+              <!-- Question Count Selection Slider -->
+              <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  <div>
+                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2 font-display">
+                      Chọn số lượng câu hỏi
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      Độ dài bài kiểm tra để đánh giá năng lượng chuẩn xác nhất.
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    ${[5, 10, 15, 20].map((num) => `
+                      <button
+                        key="${num}"
+                        onclick="setTotalQuestionsCount(${num})"
+                        class="py-1.5 px-3.5 rounded-xl font-bold text-sm transition-all cursor-pointer ${
+                          state.totalQuestionsCount === num 
+                            ? 'bg-indigo-600 text-white shadow-md shadow-indigo-150' 
+                            : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-350'
+                        }"
+                      >
+                        ${num} câu
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="mt-6">
+                  <div class="flex justify-between text-xs text-slate-400 font-bold mb-2">
+                    <span>Ngắn (5 câu)</span>
+                    <span class="text-indigo-600 font-extrabold text-sm font-display">${state.totalQuestionsCount} câu hỏi</span>
+                    <span>Toàn diện (20 câu)</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="5"
+                    max="20"
+                    step="1"
+                    value="${state.totalQuestionsCount}"
+                    oninput="setTotalQuestionsCount(this.value)"
+                    class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600"
+                  />
+                </div>
+              </div>
+
+              <!-- CTA Submit -->
+              <button
+                onclick="startQuiz()"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-2xl font-extrabold text-base md:text-lg tracking-wide transition-all duration-200 shadow-xl shadow-indigo-150 flex items-center justify-center gap-2.5 cursor-pointer transform hover:-translate-y-0.5 font-display"
+              >
+                Nhận đề kiểm tra ngay
+                <i data-lucide="chevron-right" class="w-5 h-5 text-indigo-100"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- QUIZ GAMEPLAY VIEW ---
+      else if (state.appState === 'quiz' && state.currentQuestionsList.length > 0) {
+        const currentQ = state.currentQuestionsList[state.currentQuestionIndex];
+        const progressPercent = ((state.currentQuestionIndex + 1) / state.currentQuestionsList.length) * 100;
+        
+        let categoryLabel = "Lý thuyết thực tế";
+        if (currentQ.category === "BAO_TOAN_KHOI_LUONG") categoryLabel = "Bảo toàn khối lượng";
+        else if (currentQ.category === "TINH_SO_MOL") categoryLabel = "Tính số mol";
+
+        html += `
+          <div class="space-y-6 fade-in">
+            <!-- HUD Progress top header -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between flex-wrap gap-3">
+              <div class="flex items-center gap-2">
+                <span class="text-xs ${
+                  currentQ.category === "LY_THUYET_THUCTE" 
+                    ? 'bg-emerald-50 text-emerald-700' 
+                    : 'bg-indigo-50 text-indigo-600'
+                } font-black py-1 px-2.5 rounded-lg uppercase tracking-wide">
+                  ${categoryLabel}
+                </span>
+                <span class="text-xs bg-slate-100 text-slate-600 font-bold py-1 px-2.5 rounded-lg">
+                  Mức: ${currentQ.difficulty === 'easy' ? 'Cơ bản (Biết)' : 'Trung bình (Hiểu)'}
+                </span>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-sm font-extrabold text-indigo-600 font-display">
+                  Câu ${state.currentQuestionIndex + 1} <span class="text-slate-400 font-semibold">/ ${state.currentQuestionsList.length}</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Main Question Card Container -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-lg overflow-hidden">
+              <!-- Visual progress line -->
+              <div class="w-full bg-slate-100 h-1.5 overflow-hidden">
+                <div class="bg-indigo-600 h-full transition-all duration-300" style="width: ${progressPercent}%"></div>
+              </div>
+
+              <div class="p-6 md:p-8 space-y-6">
+                <!-- Question Title text -->
+                <h3 class="text-lg md:text-xl font-bold text-slate-900 leading-relaxed font-sans">
+                  ${currentQ.text}
+                </h3>
+
+                <!-- Decorative Equation container -->
+                ${currentQ.chemicalEquation ? `
+                  <div class="bg-slate-50 border border-slate-200 p-4 rounded-2xl flex items-center justify-center gap-3 shadow-inner">
+                    <i data-lucide="beaker" class="w-5 h-5 text-indigo-500 shrink-0"></i>
+                    <span class="font-mono text-sm md:text-base font-bold text-slate-700 tracking-wide select-all bg-white py-1 px-3.5 rounded-lg border border-slate-150">
+                      ${currentQ.chemicalEquation}
+                    </span>
+                  </div>
+                ` : ''}
+
+                <!-- Radio Choices select buttons -->
+                <div class="space-y-3.5">
+                  ${currentQ.options.map((option, idx) => {
+                    const isSelected = state.selectedOption === idx;
+                    return `
+                      <button
+                        type="button"
+                        onclick="selectOption(${idx})"
+                        class="w-full text-left p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center justify-between group ${
+                          isSelected 
+                            ? 'bg-indigo-50 border-indigo-600 text-indigo-900 shadow-md shadow-indigo-50' 
+                            : 'bg-white border-slate-200 hover:border-slate-350 hover:bg-slate-50 text-slate-700'
+                        }"
+                      >
+                        <div class="flex items-center gap-4">
+                          <span class="w-8 h-8 rounded-xl font-black text-sm flex items-center justify-center transition-all ${
+                            isSelected 
+                              ? 'bg-indigo-600 text-white shadow-sm' 
+                              : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200'
+                          }">
+                            ${String.fromCharCode(65 + idx)}
+                          </span>
+                          <span class="font-semibold text-sm md:text-base text-slate-800">${option}</span>
+                        </div>
+                        
+                        <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-all ${
+                          isSelected 
+                            ? 'border-indigo-605 bg-indigo-600 text-white' 
+                            : 'border-slate-300 bg-white'
+                        }">
+                          ${isSelected ? '<div class="w-1.5 h-1.5 rounded-full bg-white"></div>' : ''}
+                        </div>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Footer navigation buttons -->
+              <div class="bg-slate-50 py-5 px-6 border-t border-slate-200/80 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-400">
+                  Câu trả lời hiện tại được lưu tự động
+                </span>
+                
+                <button
+                  id="submit-confirm-btn"
+                  onclick="handleNextQuestion()"
+                  ${state.selectedOption === null ? 'disabled' : ''}
+                  class="py-3 px-6 rounded-xl font-extrabold text-sm transition-all duration-200 flex items-center gap-1.5 cursor-pointer ${
+                    state.selectedOption !== null
+                      ? 'bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-150'
+                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                  }"
+                >
+                  <span>${state.currentQuestionIndex + 1 === state.currentQuestionsList.length ? 'Nộp bài kiểm tra' : 'Câu tiếp theo'}</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom helpful chemistry tips -->
+            <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-start gap-3">
+              <i data-lucide="lightbulb" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
+              <div class="text-xs text-amber-800 leading-relaxed">
+                <span class="font-bold">Lưu ý nhỏ hóa lớp 10:</span> Nguyên tử khối cơ bản thường gặp: chất khí Hydrogen (H₂ = 2), Nitrogen (N₂ = 28), Oxygen (O₂ = 32), Sắt (Fe = 56), Lưu huỳnh (S = 32), Đồng (Cu = 64), Sodium hydroxide (NaOH = 40), Calcium carbonate (CaCO₃ = 100).
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // --- RESULTS VIEW SCREEN ---
+      else if (state.appState === 'result') {
+        const total = state.answersList.length;
+        const correctCount = state.answersList.filter(a => a.isCorrect).length;
+        const accuracy = getAccuracyRate();
+
+        html += `
+          <div class="space-y-6 fade-in">
+            <!-- Top badge card banner -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-lg p-6 md:p-8 text-center relative overflow-hidden" id="summary-badge-banner">
+              <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-emerald-500 via-indigo-600 to-indigo-800"></div>
+              
+              <div class="max-w-md mx-auto space-y-4">
+                <div class="inline-flex p-4 rounded-full bg-indigo-50 border-4 border-white shadow-md text-indigo-600 mx-auto">
+                  <i data-lucide="award" class="w-12 h-12"></i>
+                </div>
+                
+                <div>
+                  <h2 class="text-2xl md:text-3xl font-black text-slate-900 font-display">
+                    Kết Quả Đánh Giá
+                  </h2>
+                  <p class="text-slate-500 text-sm font-medium mt-1">
+                    Em đã hoàn thành xuất sắc bài kiểm tra chẩn đoán trắc nghiệm!
+                  </p>
+                </div>
+
+                <!-- HUD Key diagnostic values -->
+                <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                  <div class="text-center">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider font-display">Số câu đúng</p>
+                    <p class="text-lg md:text-xl font-black text-slate-950 mt-1 font-display">
+                      ${correctCount} <span class="text-slate-400 text-xs font-medium">/ ${total}</span>
+                    </p>
+                  </div>
+                  <div class="text-center border-x border-slate-200/80">
+                    <p class="text-[10px] text-slate-405 font-bold uppercase tracking-wider font-display">Độ chính xác</p>
+                    <p class="text-lg md:text-xl font-black text-indigo-600 mt-1 font-display">
+                      ${accuracy}%
+                    </p>
+                  </div>
+                  <div class="text-center">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider font-display">Thời gian</p>
+                    <p class="text-lg md:text-xl font-black text-slate-950 mt-1 font-display">
+                      ${formatTime(state.timerSeconds)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Subject-wise performance visualization -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 space-y-5">
+              <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2 font-display">
+                <i data-lucide="layers" class="w-5 h-5 text-indigo-600"></i>
+                Hiệu suất chi tiết từng chủ đề
+              </h3>
+
+              <div class="space-y-4">
+                <!-- Mass Conservation category bar -->
+                ${(() => {
+                  const massQ = state.answersList.filter(q => q.question.category === "BAO_TOAN_KHOI_LUONG");
+                  if (massQ.length === 0) return '';
+                  const correct = massQ.filter(q => q.isCorrect).length;
+                  const rate = Math.round((correct / massQ.length) * 100);
+                  return `
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between text-xs md:text-sm">
+                        <span class="font-extrabold text-slate-700">Định luật bảo toàn khối lượng</span>
+                        <span class="font-bold text-slate-500">Đúng ${correct}/${massQ.length} câu (${rate}%)</span>
+                      </div>
+                      <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                        <div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: ${rate}%"></div>
+                      </div>
+                    </div>
+                  `;
+                })()}
+
+                <!-- Mole calculations category bar -->
+                ${(() => {
+                  const moleQ = state.answersList.filter(q => q.question.category === "TINH_SO_MOL");
+                  if (moleQ.length === 0) return '';
+                  const correct = moleQ.filter(q => q.isCorrect).length;
+                  const rate = Math.round((correct / moleQ.length) * 100);
+                  return `
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between text-xs md:text-sm">
+                        <span class="font-extrabold text-slate-700">Cách tính số mol cơ bản</span>
+                        <span class="font-bold text-slate-500">Đúng ${correct}/${moleQ.length} câu (${rate}%)</span>
+                      </div>
+                      <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                        <div class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width: ${rate}%"></div>
+                      </div>
+                    </div>
+                  `;
+                })()}
+
+                <!-- Theory facts category bar -->
+                ${(() => {
+                  const theoryQ = state.answersList.filter(q => q.question.category === "LY_THUYET_THUCTE");
+                  if (theoryQ.length === 0) return '';
+                  const correct = theoryQ.filter(q => q.isCorrect).length;
+                  const rate = Math.round((correct / theoryQ.length) * 100);
+                  return `
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between text-xs md:text-sm">
+                        <span class="font-extrabold text-slate-700">Lý thuyết nhận biết thực tế</span>
+                        <span class="font-bold text-slate-500">Đúng ${correct}/${theoryQ.length} câu (${rate}%)</span>
+                      </div>
+                      <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden">
+                        <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: ${rate}%"></div>
+                      </div>
+                    </div>
+                  `;
+                })()}
+              </div>
+            </div>
+
+            <!-- AI / Offline Diagnostic report -->
+            <div class="bg-gradient-to-r from-indigo-900 to-slate-900 rounded-3xl text-white shadow-xl overflow-hidden" id="ai-powered-insights">
+              <div class="p-6 md:p-8 space-y-6">
+                <!-- Branding and Badge row -->
+                <div class="flex items-center justify-between border-b border-indigo-950 pb-5">
+                  <div class="flex items-center gap-3">
+                    <div class="bg-indigo-600 p-2 rounded-xl text-yellow-300">
+                      <i data-lucide="sparkles" class="w-6 h-6 animate-pulse"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-black text-lg md:text-xl tracking-tight font-display">AI Diagnostic Report</h3>
+                      <p class="text-xs text-indigo-200">Phân tích chuẩn hóa dựa trên năng lực hóa học lớp 10</p>
+                    </div>
+                  </div>
+                  <span class="text-xs bg-slate-800 border border-slate-700 text-indigo-300 font-bold px-2.5 py-1 rounded-full">
+                    Model: gemini-3.5-flash
+                  </span>
+                </div>
+
+                <!-- LOADING SHIM -->
+                ${state.loadingAnalysis ? `
+                  <div class="space-y-4 py-4 animate-pulse">
+                    <div class="h-6 bg-slate-800 rounded w-1/3"></div>
+                    <div class="space-y-2">
+                      <div class="h-4 bg-slate-800 rounded w-full"></div>
+                      <div class="h-4 bg-slate-800 rounded w-5/6"></div>
+                      <div class="h-4 bg-slate-800 rounded w-4/5"></div>
+                    </div>
+                    <div class="pt-4 grid grid-cols-2 gap-4">
+                      <div class="h-24 bg-slate-800 rounded-2xl"></div>
+                      <div class="h-24 bg-slate-800 rounded-2xl"></div>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <!-- INSIGHTS DISPATCH DISPLAY -->
+                ${(!state.loadingAnalysis && state.analysisResult) ? `
+                  <div class="space-y-6">
+                    <div class="space-y-2">
+                      <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-300 font-display">Nhận xét tổng quan</h4>
+                      <p class="text-sm md:text-base leading-relaxed text-slate-200 font-medium whitespace-pre-line">
+                        ${state.analysisResult.analysis.overallEvaluation}
+                      </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                      <!-- Strength box -->
+                      <div class="bg-emerald-950/40 border border-emerald-800/40 p-5 rounded-2xl">
+                        <h5 class="flex items-center gap-2 font-black text-emerald-400 text-sm md:text-base mb-2 font-display">
+                          <i data-lucide="check-circle" class="w-5 h-5"></i>
+                          Điểm mạnh của em
+                        </h5>
+                        <p class="text-xs md:text-sm text-slate-200 leading-relaxed font-sans">
+                          ${state.analysisResult.analysis.strength}
+                        </p>
+                      </div>
+
+                      <!-- Weakness box -->
+                      <div class="bg-amber-950/40 border border-amber-800/40 p-5 rounded-2xl">
+                        <h5 class="flex items-center gap-2 font-black text-amber-400 text-sm md:text-base mb-2 font-display">
+                          <i data-lucide="trending-up" class="w-5 h-5"></i>
+                          Điểm cần cải thiện
+                        </h5>
+                        <p class="text-xs md:text-sm text-slate-200 leading-relaxed font-sans">
+                          ${state.analysisResult.analysis.weakness}
+                        </p>
+                      </div>
+                    </div>
+
+                    <!-- Actions Checklist recommendation -->
+                    <div class="border-t border-indigo-950 pt-5 space-y-3">
+                      <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-300 font-display">Lộ trình rèn luyện cho em</h4>
+                      <ul class="space-y-3">
+                        ${state.analysisResult.analysis.actionableSteps.map((step, index) => `
+                          <li class="flex gap-3 text-sm text-slate-105 font-sans">
+                            <div class="bg-indigo-600/50 text-indigo-300 w-6 h-6 rounded-lg text-xs font-black flex items-center justify-center shrink-0">
+                              ${index + 1}
+                            </div>
+                            <span class="leading-relaxed text-slate-100">${step}</span>
+                          </li>
+                        `).join('')}
+                      </ul>
+                    </div>
+
+                    <!-- Hacks study tip -->
+                    ${state.analysisResult.analysis.studyTip ? `
+                      <div class="bg-indigo-800/30 border border-indigo-700/30 p-5 rounded-2xl flex gap-4 items-start">
+                        <div class="bg-indigo-650 text-yellow-300 p-2.5 rounded-xl flex items-center justify-center shrink-0">
+                          <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                          <h5 class="font-extrabold text-sm md:text-base text-white font-display">Mẹo ghi nhớ nhanh học xuất sắc!</h5>
+                          <p class="text-xs md:text-sm text-slate-200 mt-1 leading-relaxed font-sans">
+                            ${state.analysisResult.analysis.studyTip}
+                          </p>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Diagnostic Review Log list -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2 font-display">
+                  <i data-lucide="book-open" class="w-5 h-5 text-indigo-550"></i>
+                  Xem lại chi tiết bài làm
+                </h3>
+                <span class="text-xs text-slate-400 font-bold hidden md:inline">Bấm vào câu hỏi để mở rộng lời giải sách giáo khoa</span>
+              </div>
+
+              <div class="space-y-3">
+                ${state.answersList.map((answer, index) => {
+                  const isOpened = state.openedReviewId === index;
+                  let cardCategoryName = "Lý thuyết thực tế";
+                  if (answer.question.category === "BAO_TOAN_KHOI_LUONG") cardCategoryName = "Bảo toàn khối lượng";
+                  else if (answer.question.category === "TINH_SO_MOL") cardCategoryName = "Tính số mol";
+
+                  return `
+                    <div class="border rounded-2xl transition-all overflow-hidden ${
+                      answer.isCorrect ? 'border-slate-150' : 'border-rose-100 bg-rose-50/5'
+                    }">
+                      <!-- Trigger bar -->
+                      <button
+                        onclick="toggleAccordion(${index})"
+                        class="w-full text-left p-4 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50/60 transition-colors"
+                      >
+                        <div class="flex items-center gap-3">
+                          <div class="p-1.5 rounded-full ${
+                            answer.isCorrect ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'
+                          }">
+                            <i data-lucide="${answer.isCorrect ? 'check-circle' : 'x-circle'}" class="w-5 h-5"></i>
+                          </div>
+                          <div>
+                            <span class="text-[10px] text-slate-400 font-extrabold uppercase">
+                              Câu số ${index + 1} • ${cardCategoryName}
+                            </span>
+                            <p class="font-bold text-slate-800 text-sm md:text-base line-clamp-1 mt-0.5">
+                              ${answer.question.text}
+                            </p>
+                          </div>
+                        </div>
+                        <span class="text-xs font-bold text-indigo-600 shrink-0 select-none">
+                          ${isOpened ? 'Thu gọn' : 'Xem lời giải'}
+                        </span>
+                      </button>
+
+                      <!-- Explanatory accordion collapsible panel -->
+                      ${isOpened ? `
+                        <div class="p-4 bg-slate-50 border-t border-slate-100 space-y-4">
+                          <p class="text-sm font-extrabold text-slate-800 leading-relaxed font-sans">
+                            ${answer.question.text}
+                          </p>
+
+                          ${answer.question.chemicalEquation ? `
+                            <div class="inline-flex items-center gap-2 bg-white py-1.5 px-3.5 rounded-xl border border-slate-150 text-xs font-mono font-bold text-slate-600">
+                              <span>Phương trình phản ứng:</span>
+                              <span class="text-indigo-600 text-sm">${answer.question.chemicalEquation}</span>
+                            </div>
+                          ` : ''}
+
+                          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            ${answer.question.options.map((option, choiceIdx) => {
+                              const isCorrectAnswer = choiceIdx === answer.question.correctAnswerIndex;
+                              const isSelectedAnswer = choiceIdx === answer.selectedOptionIndex;
+                              
+                              let optionStyle = "border-slate-200 text-slate-600 bg-white";
+                              if (isCorrectAnswer) {
+                                optionStyle = "border-emerald-500 bg-emerald-50/40 text-emerald-900 shadow-sm";
+                              } else if (isSelectedAnswer && !answer.isCorrect) {
+                                optionStyle = "border-rose-455 bg-rose-50/60 text-rose-900";
+                              }
+
+                              return `
+                                <div class="p-3 rounded-xl border-2 text-xs font-semibold flex items-center justify-between ${optionStyle}">
+                                  <span>${String.fromCharCode(65 + choiceIdx)}. ${option}</span>
+                                  ${isCorrectAnswer ? '<span class="bg-emerald-600 text-white font-bold py-0.5 px-1.5 rounded-md text-[8px] uppercase tracking-wider">Đáp án đúng</span>' : ''}
+                                  ${isSelectedAnswer && !answer.isCorrect ? '<span class="bg-rose-500 text-white font-bold py-0.5 px-1.5 rounded-md text-[8px] uppercase tracking-wider">Em chọn sai</span>' : ''}
+                                </div>
+                              `;
+                            }).join('')}
+                          </div>
+
+                          <!-- Textbook textbook Explanation container -->
+                          <div class="bg-indigo-50/60 border border-indigo-100 p-4 rounded-xl space-y-1">
+                            <h5 class="text-xs font-black text-indigo-700 uppercase tracking-wide flex items-center gap-1">
+                              <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                              Lời giải giáo khoa:
+                            </h5>
+                            <p class="text-xs md:text-sm text-indigo-900 leading-relaxed font-semibold">
+                              ${answer.question.explanation}
+                            </p>
+                          </div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Retake actions button bottom -->
+            <button
+              onclick="retakeQuiz()"
+              class="w-full bg-white hover:bg-slate-100 border-2 border-slate-350 text-slate-800 py-4 rounded-2xl font-black text-sm tracking-wide transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer font-display"
+            >
+              <i data-lucide="rotate-ccw" class="w-4 h-4 text-slate-500"></i>
+              Luyện tập lại đề kiểm tra khác
+            </button>
+          </div>
+        `;
+      }
+
+      html += `
+        </main>
+        
+        <!-- Footer copyright display -->
+        <footer class="bg-white border-t border-slate-200/80 py-5 text-center mt-auto">
+          <div class="max-w-4xl mx-auto px-4">
+            <p class="text-xs text-slate-450 font-bold">
+              Thiết kế &amp; biên soạn theo chương trình GDPT Hóa học THPT mới. Tiện ích tệp HTML đơn độc lập phục vụ học tập mọi lúc mọi nơi.
+            </p>
+          </div>
+        </footer>
+      `;
+
+      root.innerHTML = html;
+      
+      // Parse Lucide vector icons dynamically
+      lucide.createIcons();
+    }
+
+    function retakeQuiz() {
+      state.appState = 'setup';
+      state.selectedOption = null;
+      state.answersList = [];
+      state.currentQuestionsList = [];
+      state.timerSeconds = 0;
+      state.analysisResult = null;
+      state.openedReviewId = null;
+      stopTimer();
+      render();
+    }
+
+    // --- 7. INITIALIZE PLAYER ENGINE ON SCREEN ---
+    window.onload = function() {
+      render();
+    };
+
+  </script>
+</body>
+</html>
